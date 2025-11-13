@@ -1,0 +1,8 @@
+*.swp
+*.swo
+*~
+.DS_Store
+Gemfile.lock
+.bundle/
+vendor/bundle/
+

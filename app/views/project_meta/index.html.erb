@@ -1,0 +1,97 @@
+<div class="contextual">
+  <%= link_to l(:label_new_meta_field), 
+              new_project_project_meta_field_path(@project), 
+              class: 'icon icon-add' %>
+  <%= link_to l(:label_manage_task_rules), 
+              project_spawned_task_rules_path(@project), 
+              class: 'icon icon-settings' %>
+  <%= link_to l(:label_recalculate_meta), 
+              project_meta_index_path(@project, recalculate: true), 
+              class: 'icon icon-reload',
+              method: :get %>
+</div>
+
+<h2><%= l(:label_project_meta) %></h2>
+
+<% if @meta_fields.any? %>
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:field_label) %></th>
+        <th><%= l(:field_type) %></th>
+        <th><%= l(:field_value) %></th>
+        <th><%= l(:field_calculated) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @meta_fields.each do |field| %>
+        <tr class="<%= cycle('odd', 'even') %>">
+          <td><%= field.name %></td>
+          <td><%= field.label %></td>
+          <td><%= l("label_field_type_#{field.field_type}") %></td>
+          <td>
+            <% if meta_value = @meta_values[field.name] %>
+              <strong><%= meta_value.value %></strong>
+            <% else %>
+              <em><%= l(:label_not_calculated) %></em>
+            <% end %>
+          </td>
+          <td><%= field.is_calculated? ? l(:general_text_Yes) : l(:general_text_No) %></td>
+          <td class="buttons">
+            <%= link_to l(:button_edit), 
+                        edit_project_project_meta_field_path(@project, field), 
+                        class: 'icon icon-edit' %>
+            <%= link_to l(:button_delete), 
+                        project_project_meta_field_path(@project, field), 
+                        method: :delete, 
+                        data: { confirm: l(:text_are_you_sure) },
+                        class: 'icon icon-del' %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_meta_fields) %></p>
+<% end %>
+
+<h3><%= l(:label_standard_metrics) %></h3>
+
+<div class="splitcontentleft">
+  <div class="box">
+    <h4><%= l(:label_delays) %></h4>
+    <ul>
+      <li><%= l(:label_total_delays) %>: <strong><%= @project.meta_field_value('total_retards') || 0 %> <%= l(:label_days) %></strong></li>
+      <li><%= l(:label_delayed_tasks_count) %>: <strong><%= @project.meta_field_value('nombre_taches_retard') || 0 %></strong></li>
+    </ul>
+  </div>
+</div>
+
+<div class="splitcontentright">
+  <div class="box">
+    <h4><%= l(:label_performance) %></h4>
+    <ul>
+      <li><%= l(:label_completion_rate) %>: <strong><%= @project.meta_field_value('taux_achevement') || 0 %>%</strong></li>
+      <% if Setting.plugin_redmine_project_meta['enable_penalty_calculation'] %>
+        <li><%= l(:label_total_penalties) %>: <strong><%= @project.meta_field_value('penalites_totales') || 0 %></strong></li>
+      <% end %>
+    </ul>
+  </div>
+</div>
+
+<div style="clear: both;"></div>
+
+<% if @spawned_rules.any? %>
+  <h3><%= l(:label_active_task_rules) %></h3>
+  <ul>
+    <% @spawned_rules.active.each do |rule| %>
+      <li>
+        <%= rule.name %> - 
+        <em><%= rule.description %></em>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+

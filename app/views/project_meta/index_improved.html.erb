@@ -1,0 +1,210 @@
+<div class="contextual">
+  <%= link_to '➕ Nouveau champ', 
+              new_project_project_meta_field_path(@project), 
+              class: 'icon icon-add button' %>
+  <%= link_to '🔄 Recalculer', 
+              project_meta_index_path(@project, recalculate: true), 
+              class: 'icon icon-reload button',
+              method: :get %>
+  <%= link_to '📥 Exporter CSV', 
+              project_meta_index_path(project_id: @project.id, format: 'csv'), 
+              class: 'icon icon-download button',
+              style: 'background: #4CAF50; color: white;' %>
+  <%= link_to '📄 Exporter Markdown', 
+              project_meta_index_path(project_id: @project.id, format: 'md'), 
+              class: 'icon icon-file button',
+              style: 'background: #9C27B0; color: white;' %>
+  <%= link_to '📦 Exporter Template', 
+              export_project_meta_template_path(project_id: @project.id), 
+              class: 'icon icon-package button',
+              style: 'background: #2196F3; color: white;' %>
+  <%= link_to '📥 Importer Template', 
+              import_project_meta_template_path(project_id: @project.id), 
+              class: 'icon icon-import button',
+              style: 'background: #FF9800; color: white;' %>
+</div>
+
+<h2>📊 Métadonnées du projet : <%= @project.name %></h2>
+
+<!-- Dashboard Cards - Champs calculés -->
+<% if @meta_fields.any? %>
+  <div class="meta-dashboard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+    <% 
+      gradient_colors = [
+        'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+        'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+        'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+        'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+        'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+        'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+        'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
+      ]
+      
+      @meta_fields.each_with_index do |field, index|
+        next unless field.is_visible?
+        gradient = gradient_colors[index % gradient_colors.length]
+        value = @meta_values[field.name]&.value || 'N/A'
+    %>
+      <div class="meta-card" style="background: <%= gradient %>; color: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="margin: 0 0 10px 0; font-size: 1.1em;">📊 <%= field.label %></h3>
+        <div style="font-size: 2.5em; font-weight: bold; margin: 10px 0;">
+          <%= value %>
+        </div>
+        <% if field.description.present? %>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.9em;"><%= field.description %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<!-- Champs Manuels - Section pour saisir les valeurs -->
+<% manual_fields = @meta_fields.select { |f| !f.is_calculated? } %>
+<% if manual_fields.any? %>
+  <div class="box" style="background: #f9f9f9; border: 2px solid #4CAF50; margin: 20px 0;">
+    <h3 style="color: #4CAF50;">✍️ Champs Manuels - Saisie des valeurs</h3>
+    <p style="color: #666; margin-bottom: 20px;">
+      Ces champs nécessitent une saisie manuelle. Entrez les valeurs ci-dessous et cliquez sur "Enregistrer".
+    </p>
+    
+    <%= form_tag update_manual_values_project_meta_path(project_id: @project.id), method: :post do %>
+      <div class="tabular">
+        <% manual_fields.each do |field| %>
+          <p>
+            <%= label_tag "manual_values[#{field.name}]", field.label %>
+            <% current_value = @meta_values[field.name]&.value %>
+            
+            <% case field.field_type %>
+            <% when 'string' %>
+              <%= text_field_tag "manual_values[#{field.name}]", current_value, size: 40, placeholder: "Entrez le texte..." %>
+            <% when 'integer' %>
+              <%= number_field_tag "manual_values[#{field.name}]", current_value, step: 1, placeholder: "Entrez un nombre entier..." %>
+            <% when 'float' %>
+              <%= number_field_tag "manual_values[#{field.name}]", current_value, step: 0.01, placeholder: "Entrez un nombre décimal..." %>
+            <% when 'date' %>
+              <%= date_field_tag "manual_values[#{field.name}]", current_value, placeholder: "Sélectionnez une date..." %>
+            <% when 'boolean' %>
+              <%= check_box_tag "manual_values[#{field.name}]", "true", current_value == "true" %>
+            <% else %>
+              <%= text_field_tag "manual_values[#{field.name}]", current_value, size: 40 %>
+            <% end %>
+            
+            <% if field.description.present? %>
+              <em class="info"><%= field.description %></em>
+            <% end %>
+          </p>
+        <% end %>
+      </div>
+      
+      <p style="margin-top: 20px;">
+        <%= submit_tag '💾 Enregistrer les valeurs', class: 'button', style: 'background: #4CAF50; color: white; padding: 10px 20px; font-size: 1.1em; height:fit-content;' %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<!-- Tous les champs -->
+<% if @meta_fields.any? %>
+  <div class="box">
+    <h3>📋 Tous les champs de métadonnées</h3>
+    <table class="list">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Valeur actuelle</th>
+          <th style="text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @meta_fields.each do |field| %>
+          <tr class="<%= cycle('odd', 'even') %>">
+            <td>
+              <strong><%= field.label %></strong><br>
+              <small style="color: #666;"><%= field.name %></small>
+              <% if field.is_calculated? %>
+                <span style="background: #e3f2fd; color: #2196F3; padding: 2px 6px; border-radius: 3px; font-size: 0.8em; margin-left: 5px;">🧮 Calculé</span>
+              <% else %>
+                <span style="background: #e8f5e9; color: #4CAF50; padding: 2px 6px; border-radius: 3px; font-size: 0.8em; margin-left: 5px;">✍️ Manuel</span>
+              <% end %>
+            </td>
+            <td>
+              <% if meta_value = @meta_values[field.name] %>
+                <strong style="font-size: 1.2em; color: #2196F3;"><%= meta_value.value %></strong>
+              <% else %>
+                <em style="color: #999;">Non calculé</em>
+              <% end %>
+            </td>
+            <td class="buttons" style="text-align: center;">
+              <%= link_to '✏️', 
+                          edit_project_project_meta_field_path(@project, field), 
+                          class: 'icon icon-edit',
+                          title: 'Modifier' %>
+              <%= link_to '🗑️', 
+                          project_project_meta_field_path(@project, field), 
+                          method: :delete, 
+                          data: { confirm: 'Êtes-vous sûr ?' },
+                          class: 'icon icon-del',
+                          title: 'Supprimer' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="box" style="text-align: center; padding: 40px;">
+    <p style="font-size: 1.2em; color: #666; margin: 20px 0;">
+      🎯 Aucun champ de métadonnées créé
+    </p>
+    <p style="color: #999; margin: 20px 0;">
+      Commencez par créer votre premier champ pour suivre les métriques de votre projet
+    </p>
+    <%= link_to '➕ Créer mon premier champ', 
+                new_project_project_meta_field_path(@project), 
+                class: 'button button-large',
+                style: 'font-size: 1.1em; padding: 12px 24px;' %>
+  </div>
+<% end %>
+
+<!-- Guide rapide -->
+<div class="box" style="background: #f5f5f5; margin-top: 20px;">
+  <h3>💡 Guide rapide</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+    <div>
+      <h4>1️⃣ Créer un champ</h4>
+      <p>Utilisez les templates prédéfinis pour démarrer rapidement</p>
+    </div>
+    <div>
+      <h4>2️⃣ Calcul automatique</h4>
+      <p>Les valeurs se mettent à jour automatiquement après chaque modification de tâche</p>
+    </div>
+    <div>
+      <h4>3️⃣ Recalculer</h4>
+      <p>Cliquez sur "Recalculer" pour forcer une mise à jour</p>
+    </div>
+  </div>
+</div>
+
+<style>
+.meta-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.meta-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 12px rgba(0,0,0,0.15) !important;
+}
+.button-large {
+  background: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.button-large:hover {
+  background: #1976D2;
+}
+</style>
+

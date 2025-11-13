@@ -1,0 +1,29 @@
+<table>
+  <tbody>
+    <tr>
+      <td>
+        <%= content_tag :label, l(:label_enable_auto_task_spawn) %>
+      </td>
+      <td>
+        <%= check_box_tag 'settings[enable_auto_task_spawn]', 
+                         true, 
+                         @settings['enable_auto_task_spawn'] %>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <%= content_tag :label, l(:label_enable_penalty_calculation) %>
+      </td>
+      <td>
+        <%= check_box_tag 'settings[enable_penalty_calculation]', 
+                         true, 
+                         @settings['enable_penalty_calculation'] %>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="info">
+  <%= l(:text_project_meta_settings_help) %>
+</p>
+

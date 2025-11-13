@@ -1,0 +1,636 @@
+<h2>🧮 Créateur de Formule</h2>
+
+<div class="formula-builder" style="max-width: 1400px;">
+  
+  <!-- Champ de calcul final -->
+  <div class="box" style="margin-bottom: 20px;">
+    <h3>📝 Champ de calcul</h3>
+    <p class="info">Construisez votre formule en ajoutant des références ci-dessous, puis utilisez +, -, *, / pour faire des calculs</p>
+    <textarea id="formula-field" style="width: 100%; min-height: 120px; font-family: monospace; font-size: 14px; padding: 10px; border: 2px solid #2196F3; border-radius: 5px;" placeholder="Cliquez sur 'Ajouter' pour construire votre formule..."></textarea>
+    
+    <div style="margin-top: 20px;">
+      <strong style="display: block; margin-bottom: 12px; font-size: 1.05em;">Opérateurs disponibles :</strong>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <button type="button" onclick="insertOperator(' + ')" class="operator-btn">➕ Addition</button>
+        <button type="button" onclick="insertOperator(' - ')" class="operator-btn">➖ Soustraction</button>
+        <button type="button" onclick="insertOperator(' * ')" class="operator-btn">✖️ Multiplication</button>
+        <button type="button" onclick="insertOperator(' / ')" class="operator-btn">➗ Division</button>
+        <button type="button" onclick="insertOperator('(')" class="operator-btn">(</button>
+        <button type="button" onclick="insertOperator(')')" class="operator-btn">)</button>
+        <button type="button" onclick="clearFormula()" class="operator-btn" style="background: #f44336; color: white; font-weight: bold;">🗑️ Effacer</button>
+      </div>
+    </div>
+    
+    <div style="margin-top: 20px;">
+      <strong style="display: block; margin-bottom: 12px; font-size: 1.05em;">Fonctions disponibles :</strong>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <button type="button" onclick="insertFunction('diff_days')" class="function-btn">📅 Différence en jours</button>
+        <button type="button" onclick="insertFunction('sum')" class="function-btn">➕ Somme</button>
+        <button type="button" onclick="insertFunction('avg')" class="function-btn">📊 Moyenne</button>
+        <button type="button" onclick="insertFunction('min')" class="function-btn">⬇️ Minimum</button>
+        <button type="button" onclick="insertFunction('max')" class="function-btn">⬆️ Maximum</button>
+      </div>
+    </div>
+    
+    <div id="formula-preview" style="margin-top: 15px; padding: 15px; background: #e3f2fd; border-radius: 8px; border: 2px solid #2196F3; display: none;">
+      <strong style="font-size: 1.1em;">📊 Aperçu du résultat :</strong><br>
+      <span id="preview-value" style="font-size: 1.8em; color: #2196F3; font-weight: bold; display: block; margin-top: 10px;"></span>
+    </div>
+  </div>
+
+  <!-- Tableau de sélection -->
+  <div class="box">
+    <h3>🎯 Sélectionner les données</h3>
+    
+    <table class="list" style="width: 100%; margin-top: 20px; table-layout: fixed;">
+      <thead>
+        <tr>
+          <th style="width: 40%;">Source</th>
+          <th style="width: 40%;">Champ / Valeur</th>
+          <th style="width: 20%; text-align: center;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <!-- Ligne 1 : Projet -->
+        <tr>
+          <td style="padding: 15px; vertical-align: top;">
+            <label style="display: block; margin-bottom: 8px; font-weight: bold; font-size: 1.1em;">📁 Projet</label>
+            <select id="project-selector" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1em;">
+              <option value="<%= @project.id %>">📁 Projet actuel : <%= @project.name %></option>
+              <% if @project.respond_to?(:self_and_descendants) %>
+                <% @project.self_and_descendants.each do |proj| %>
+                  <% next if proj.id == @project.id %>
+                  <%
+                    # Calculer le niveau d'indentation réel
+                    ancestors = proj.ancestors.to_a
+                    base_index = ancestors.index { |p| p.id == @project.id }
+                    indent_level = base_index ? (ancestors.length - base_index - 1) : 0
+                  %>
+                  <% indent_spaces = '&nbsp;&nbsp;&nbsp;' * [indent_level, 0].max %>
+                  <% indent_symbol = indent_level > 0 ? '└─ ' : '' %>
+                  <option value="<%= proj.id %>"><%= raw(indent_spaces) %><%= indent_symbol %>📂 <%= proj.name %></option>
+                <% end %>
+              <% end %>
+              <% if @project.parent %>
+                <option value="<%= @project.parent.id %>">⬆️ Projet parent : <%= @project.parent.name %></option>
+              <% end %>
+            </select>
+          </td>
+          <td style="padding: 15px; vertical-align: top;">
+            <label style="display: block; margin-bottom: 8px; font-weight: bold; font-size: 1.1em;">Champ du projet</label>
+            <select id="project-field-selector" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1em;">
+              <option value="">-- Sélectionner un champ --</option>
+              <optgroup label="Champs standard">
+                <option value="name">Nom du projet</option>
+                <option value="identifier">Identifiant</option>
+                <option value="description">Description</option>
+                <option value="created_on">Date de création</option>
+                <option value="updated_on">Date de mise à jour</option>
+              </optgroup>
+              <optgroup label="Champs personnalisés" id="project-custom-fields">
+                <!-- Sera rempli dynamiquement -->
+              </optgroup>
+              <optgroup label="Métadonnées" id="project-meta-fields">
+                <!-- Sera rempli dynamiquement -->
+              </optgroup>
+            </select>
+          </td>
+          <td style="text-align: center; vertical-align: middle; padding: 15px;">
+            <button type="button" onclick="addProjectReference()" class="button add-button" style="background: #4CAF50; color: white; padding: 14px 28px; border: none; border-radius: 8px; cursor: pointer; font-size: 1.15em; font-weight: bold; width: 90%;">
+              ➕ Ajouter
+            </button>
+          </td>
+        </tr>
+        
+        <!-- Ligne 2 : Tâche -->
+        <tr>
+          <td style="padding: 15px; vertical-align: top;">
+            <label style="display: block; margin-bottom: 8px; font-weight: bold; font-size: 1.1em;">📋 Tâche</label>
+            <select id="task-selector" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1em;">
+              <option value="">-- Sélectionner une tâche --</option>
+              <optgroup label="Tâches du projet" id="tasks-list">
+                <!-- Sera rempli dynamiquement -->
+              </optgroup>
+            </select>
+            <div style="margin-top: 8px;">
+              <label style="display: flex; align-items: center; font-size: 0.95em;">
+                <input type="checkbox" id="include-subtasks" style="margin-right: 8px; width: 16px; height: 16px;">
+                <span>Inclure les sous-tâches</span>
+              </label>
+            </div>
+          </td>
+          <td style="padding: 15px; vertical-align: top;">
+            <label style="display: block; margin-bottom: 8px; font-weight: bold; font-size: 1.1em;">Champ de la tâche</label>
+            <select id="task-field-selector" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1em;">
+              <option value="">-- Sélectionner un champ --</option>
+              <optgroup label="Champs standard">
+                <option value="subject">Sujet</option>
+                <option value="description">Description</option>
+                <option value="status">Statut</option>
+                <option value="priority">Priorité</option>
+                <option value="start_date">Date de début</option>
+                <option value="due_date">Date d'échéance</option>
+                <option value="done_ratio">% Réalisé</option>
+                <option value="estimated_hours">Temps estimé</option>
+                <option value="created_on">Date de création</option>
+                <option value="updated_on">Date de mise à jour</option>
+                <option value="closed_on">Date de fermeture</option>
+              </optgroup>
+              <optgroup label="Champs personnalisés" id="task-custom-fields">
+                <!-- Sera rempli dynamiquement -->
+              </optgroup>
+            </select>
+          </td>
+          <td style="text-align: center; vertical-align: middle; padding: 15px;">
+            <button type="button" onclick="addTaskReference()" class="button add-button" style="background: #2196F3; color: white; padding: 14px 28px; border: none; border-radius: 8px; cursor: pointer; font-size: 1.15em; font-weight: bold; width: 90%;">
+              ➕ Ajouter
+            </button>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Aide rapide -->
+  <div class="box" style="background: #f5f5f5; margin-top: 20px;">
+    <h3>💡 Exemples de formules</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+      <div>
+        <strong>Différence de dates :</strong>
+        <code style="display: block; background: white; padding: 5px; margin-top: 5px; border-radius: 3px;">
+          diff_days(project.created_on, task.closed_on)
+        </code>
+      </div>
+      <div>
+        <strong>Calcul simple :</strong>
+        <code style="display: block; background: white; padding: 5px; margin-top: 5px; border-radius: 3px;">
+          task.estimated_hours * 2
+        </code>
+      </div>
+      <div>
+        <strong>Multiple opérations :</strong>
+        <code style="display: block; background: white; padding: 5px; margin-top: 5px; border-radius: 3px;">
+          (task.done_ratio / 100) * project.budget
+        </code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire final -->
+  <%= form_with model: @meta_field, url: project_project_meta_fields_path(@project), local: true, html: { id: 'final-form' } do |f| %>
+    <div class="box tabular" style="margin-top: 20px;">
+      <h3>📋 Informations du champ</h3>
+      
+      <p>
+        <%= f.label :name, "Nom du champ" %>
+        <%= f.text_field :name, required: true, size: 30, placeholder: "ex: calcul_penalite", id: 'field_name_input' %>
+        <em class="info">Sans espaces, en minuscules</em>
+      </p>
+
+      <p>
+        <%= f.label :label, "Libellé" %>
+        <%= f.text_field :label, required: true, size: 50, placeholder: "ex: Calcul de pénalité", id: 'field_label_input' %>
+      </p>
+
+      <p>
+        <%= f.label :field_type, "Type de résultat" %>
+        <%= f.select :field_type, [
+          ['Entier', 'integer'],
+          ['Décimal', 'float'],
+          ['Texte', 'string'],
+          ['Date', 'date']
+        ], {}, { id: 'field_type_input' } %>
+      </p>
+
+      <p>
+        <%= f.label :description, "Description (optionnel)" %>
+        <%= f.text_area :description, rows: 3, cols: 80, placeholder: "Décrivez ce que calcule ce champ..." %>
+      </p>
+
+      <%= f.hidden_field :formula, id: 'formula_input' %>
+      <%= f.hidden_field :is_calculated, value: '1' %>
+      <%= f.hidden_field :is_visible, value: '1' %>
+      <%= f.hidden_field :position, value: '0' %>
+    </div>
+
+    <p style="margin-top: 20px;">
+      <%= f.submit "✅ Créer le champ calculé", class: "button", id: "submit-btn", style: "background: #4CAF50; color: white; font-size: 1.15em; padding: 14px 28px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px;" %>
+      <%= link_to "Annuler", project_meta_index_path(project_id: @project.id), class: "button", style: "padding: 14px 28px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05em; border-radius: 6px;" %>
+      <button type="button" onclick="testFormula()" class="button" style="background: #2196F3; color: white; padding: 14px 28px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05em; border-radius: 6px;">🔍 Tester la formule</button>
+    </p>
+  <% end %>
+
+</div>
+
+<script>
+(function() {
+  const projectId = <%= @project.id %>;
+  let projectsData = {};
+  let tasksData = {};
+  
+  // Charger les données au chargement
+  loadProjectFields(projectId);
+  loadTasks(projectId);
+  
+  // Charger les champs du projet
+  function loadProjectFields(projId) {
+    fetch(`/projects/${projId}/meta_builder/project_fields`)
+      .then(response => response.json())
+      .then(data => {
+        projectsData[projId] = data;
+        updateProjectFieldsList(data);
+      })
+      .catch(error => console.error('Erreur:', error));
+  }
+  
+  // Mettre à jour la liste des champs du projet
+  function updateProjectFieldsList(data) {
+    const customFieldsGroup = document.getElementById('project-custom-fields');
+    const metaFieldsGroup = document.getElementById('project-meta-fields');
+    
+    // Champs personnalisés
+    customFieldsGroup.innerHTML = '';
+    if (data.custom_fields && data.custom_fields.length > 0) {
+      data.custom_fields.forEach(field => {
+        const option = document.createElement('option');
+        option.value = `custom:${field.name}`;
+        option.textContent = field.label || field.name;
+        customFieldsGroup.appendChild(option);
+      });
+    }
+    
+    // Métadonnées
+    metaFieldsGroup.innerHTML = '';
+    if (data.meta_fields && data.meta_fields.length > 0) {
+      data.meta_fields.forEach(field => {
+        const option = document.createElement('option');
+        option.value = `meta:${field.name}`;
+        option.textContent = field.label || field.name;
+        metaFieldsGroup.appendChild(option);
+      });
+    }
+  }
+  
+  // Charger les tâches
+  function loadTasks(projId) {
+    fetch(`/projects/${projId}/meta_builder/tasks`)
+      .then(response => response.json())
+      .then(data => {
+        tasksData = data;
+        updateTasksList(data);
+        if (data.length > 0) {
+          updateTaskFieldsList(data[0]);
+        }
+      })
+      .catch(error => console.error('Erreur:', error));
+  }
+  
+  // Mettre à jour la liste des tâches
+  function updateTasksList(tasks) {
+    const tasksList = document.getElementById('tasks-list');
+    tasksList.innerHTML = '';
+    
+    // Grouper par projet pour un affichage plus clair
+    let currentProjectId = null;
+    
+    tasks.forEach(task => {
+      // Ajouter un séparateur de projet si on change de projet
+      if (task.project_id !== currentProjectId) {
+        if (currentProjectId !== null) {
+          // Ajouter une ligne de séparation visuelle
+          const separator = document.createElement('option');
+          separator.disabled = true;
+          separator.textContent = '────────────────────────────';
+          tasksList.appendChild(separator);
+        }
+        
+        // Afficher le nom du projet comme en-tête
+        const projectHeader = document.createElement('option');
+        projectHeader.disabled = true;
+        projectHeader.style.fontWeight = 'bold';
+        projectHeader.style.background = '#e3f2fd';
+        
+        // Créer l'indentation pour les sous-projets
+        const indentSpaces = '\u00A0\u00A0\u00A0'.repeat(task.project_indent || 0);
+        const projectIcon = task.is_sub_project ? '📂' : '📁';
+        const projectPrefix = task.is_sub_project ? indentSpaces + '└─ ' : '';
+        
+        projectHeader.textContent = `${projectPrefix}${projectIcon} ${task.project_name}`;
+        tasksList.appendChild(projectHeader);
+        
+        currentProjectId = task.project_id;
+      }
+      
+      // Ajouter la tâche avec indentation si c'est un sous-projet
+      const option = document.createElement('option');
+      option.value = task.id;
+      
+      const taskIndent = '\u00A0\u00A0\u00A0\u00A0'.repeat((task.project_indent || 0) + 1);
+      option.textContent = `${taskIndent}📋 #${task.id} - ${task.subject}`;
+      option.dataset.task = JSON.stringify(task);
+      tasksList.appendChild(option);
+    });
+  }
+  
+  // Mettre à jour les champs de la tâche
+  function updateTaskFieldsList(task) {
+    const customFieldsGroup = document.getElementById('task-custom-fields');
+    customFieldsGroup.innerHTML = '';
+    
+    if (task.custom_fields && task.custom_fields.length > 0) {
+      task.custom_fields.forEach(field => {
+        const option = document.createElement('option');
+        option.value = `custom:${field.name}`;
+        option.textContent = field.label || field.name;
+        customFieldsGroup.appendChild(option);
+      });
+    }
+  }
+  
+  // Ajouter une référence projet
+  window.addProjectReference = function() {
+    const projectSelect = document.getElementById('project-selector');
+    const fieldSelect = document.getElementById('project-field-selector');
+    
+    const projId = projectSelect.value;
+    const projName = projectSelect.options[projectSelect.selectedIndex].text;
+    const fieldValue = fieldSelect.value;
+    const fieldName = fieldSelect.options[fieldSelect.selectedIndex].text;
+    
+    if (!fieldValue) {
+      alert('Veuillez sélectionner un champ');
+      return;
+    }
+    
+    const reference = buildProjectReference(projId, fieldValue);
+    insertIntoFormula(reference, `${projName}.${fieldName}`);
+  };
+  
+  // Ajouter une référence tâche
+  window.addTaskReference = function() {
+    const taskSelect = document.getElementById('task-selector');
+    const fieldSelect = document.getElementById('task-field-selector');
+    
+    const taskId = taskSelect.value;
+    const taskName = taskSelect.options[taskSelect.selectedIndex].text;
+    const fieldValue = fieldSelect.value;
+    const fieldName = fieldSelect.options[fieldSelect.selectedIndex].text;
+    
+    if (!taskId) {
+      alert('Veuillez sélectionner une tâche');
+      return;
+    }
+    
+    if (!fieldValue) {
+      alert('Veuillez sélectionner un champ');
+      return;
+    }
+    
+    const reference = buildTaskReference(taskId, fieldValue);
+    insertIntoFormula(reference, `${taskName}.${fieldName}`);
+  };
+  
+  // Construire une référence projet
+  function buildProjectReference(projId, field) {
+    const isCurrent = projId == projectId;
+    const projectRef = isCurrent ? 'project' : `Project.find_by(id: ${projId})`;
+    
+    if (field.startsWith('custom:')) {
+      const fieldName = field.replace('custom:', '');
+      return `${projectRef}.custom_field_value('${fieldName}')`;
+    } else if (field.startsWith('meta:')) {
+      const fieldName = field.replace('meta:', '');
+      return `${projectRef}.meta_field_value('${fieldName}')`;
+    } else {
+      return `${projectRef}.${field}`;
+    }
+  }
+  
+  // Construire une référence tâche
+  function buildTaskReference(taskId, field) {
+    const taskRef = `Issue.find_by(id: ${taskId})`;
+    
+    if (field.startsWith('custom:')) {
+      const fieldName = field.replace('custom:', '');
+      return `${taskRef}.custom_field_value('${fieldName}')`;
+    } else {
+      return `${taskRef}.${field}`;
+    }
+  }
+  
+  // Insérer dans la formule
+  function insertIntoFormula(reference, label) {
+    const formulaField = document.getElementById('formula-field');
+    const cursorPos = formulaField.selectionStart;
+    const textBefore = formulaField.value.substring(0, cursorPos);
+    const textAfter = formulaField.value.substring(cursorPos);
+    
+    formulaField.value = textBefore + reference + textAfter;
+    formulaField.focus();
+    
+    // Mettre à jour le champ caché
+    document.getElementById('formula_input').value = formulaField.value;
+    
+    // Flash visuel
+    formulaField.style.background = '#c8e6c9';
+    setTimeout(() => {
+      formulaField.style.background = 'white';
+    }, 300);
+  }
+  
+  // Insérer un opérateur
+  window.insertOperator = function(operator) {
+    insertIntoFormula(operator, operator);
+  };
+  
+  // Insérer une fonction
+  window.insertFunction = function(func) {
+    let template = '';
+    switch(func) {
+      case 'diff_days':
+        template = 'diff_days(date1, date2)';
+        break;
+      case 'sum':
+        template = 'issues.sum { |i| i.field }';
+        break;
+      case 'avg':
+        template = 'issues.sum { |i| i.field } / issues.count.to_f';
+        break;
+      case 'min':
+        template = 'issues.map { |i| i.field }.compact.min';
+        break;
+      case 'max':
+        template = 'issues.map { |i| i.field }.compact.max';
+        break;
+    }
+    insertIntoFormula(template, func);
+  };
+  
+  // Effacer la formule
+  window.clearFormula = function() {
+    if (confirm('Êtes-vous sûr de vouloir effacer la formule ?')) {
+      document.getElementById('formula-field').value = '';
+      document.getElementById('formula_input').value = '';
+    }
+  };
+  
+  // Tester la formule
+  window.testFormula = function() {
+    const formula = document.getElementById('formula-field').value;
+    if (!formula.trim()) {
+      alert('⚠️ La formule est vide. Veuillez ajouter des éléments avant de tester.');
+      return;
+    }
+    
+    const previewDiv = document.getElementById('formula-preview');
+    const previewValue = document.getElementById('preview-value');
+    
+    // Afficher un message de chargement
+    previewValue.innerHTML = '⏳ Calcul en cours...';
+    previewValue.style.color = '#2196F3';
+    previewDiv.style.display = 'block';
+    previewDiv.style.background = '#e3f2fd';
+    previewDiv.style.borderColor = '#2196F3';
+    
+    fetch(`/projects/${projectId}/meta_builder/test_formula`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: JSON.stringify({ formula: formula })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.error) {
+        previewValue.innerHTML = `❌ Erreur: ${data.error}`;
+        previewValue.style.color = '#fff';
+        previewDiv.style.background = '#ffebee';
+        previewDiv.style.borderColor = '#f44336';
+      } else {
+        previewValue.innerHTML = `✅ Résultat: <strong>${data.result !== null && data.result !== undefined ? data.result : 'null'}</strong>`;
+        previewValue.style.color = '#fff';
+        previewDiv.style.background = '#c8e6c9';
+        previewDiv.style.borderColor = '#4CAF50';
+      }
+    })
+    .catch(error => {
+      previewValue.innerHTML = `❌ Erreur réseau: ${error.message}`;
+      previewValue.style.color = '#fff';
+      previewDiv.style.background = '#ffebee';
+      previewDiv.style.borderColor = '#f44336';
+    });
+  };
+  
+  // Événements
+  document.getElementById('project-selector').addEventListener('change', function() {
+    const projId = this.value;
+    if (!projectsData[projId]) {
+      loadProjectFields(projId);
+    } else {
+      updateProjectFieldsList(projectsData[projId]);
+    }
+  });
+  
+  document.getElementById('task-selector').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    if (selectedOption.dataset.task) {
+      const task = JSON.parse(selectedOption.dataset.task);
+      updateTaskFieldsList(task);
+    }
+  });
+  
+  // Synchroniser le champ de formule avec le champ caché
+  document.getElementById('formula-field').addEventListener('input', function() {
+    document.getElementById('formula_input').value = this.value;
+  });
+  
+})();
+</script>
+
+<style>
+.operator-btn, .function-btn {
+  margin: 5px;
+  padding: 12px 18px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  background: white;
+  font-size: 1em;
+  min-width: 130px;
+  min-height: 48px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.4;
+  transition: all 0.2s ease;
+  vertical-align: middle;
+}
+
+.operator-btn:hover, .function-btn:hover {
+  background: #e3f2fd;
+  border-color: #2196F3;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.function-btn {
+  background: #fff3e0;
+  border-color: #ff9800;
+  min-width: 180px;
+  min-height: 50px;
+}
+
+.function-btn:hover {
+  background: #ffe0b2;
+  border-color: #f57c00;
+}
+
+.add-button {
+  transition: all 0.2s ease;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+
+.add-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+table.list td {
+  vertical-align: top;
+}
+
+table.list select {
+  min-height: 44px;
+}
+
+#formula-field {
+  font-family: 'Courier New', Courier, monospace;
+  line-height: 1.6;
+}
+
+/* Amélioration des labels */
+label {
+  line-height: 1.5;
+}
+
+/* Amélioration du formulaire final */
+.box.tabular p {
+  margin: 12px 0;
+}
+
+.box.tabular input[type="text"],
+.box.tabular select,
+.box.tabular textarea {
+  font-size: 1em;
+}
+</style>
+

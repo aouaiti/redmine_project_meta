@@ -1,0 +1,70 @@
+<h2>✍️ Nouveau champ manuel</h2>
+
+<div class="box" style="max-width: 900px;">
+  <%= form_with model: @meta_field, url: project_project_meta_fields_path(@project), local: true, html: { class: 'tabular' } do |f| %>
+    
+    <div class="box tabular">
+      <h3>📋 Informations du champ</h3>
+      
+      <p>
+        <%= f.label :name, "Nom du champ" %>
+        <%= f.text_field :name, required: true, size: 30, placeholder: "ex: budget_initial" %>
+        <em class="info">Sans espaces, en minuscules (utilisé comme identifiant technique)</em>
+      </p>
+
+      <p>
+        <%= f.label :label, "Libellé" %>
+        <%= f.text_field :label, required: true, size: 50, placeholder: "ex: Budget Initial" %>
+        <em class="info">Nom affiché à l'utilisateur</em>
+      </p>
+
+      <p>
+        <%= f.label :field_type, "Type de donnée" %>
+        <%= f.select :field_type, [
+          ['Texte court', 'string'],
+          ['Nombre entier', 'integer'],
+          ['Nombre décimal', 'float'],
+          ['Date', 'date'],
+          ['Oui/Non', 'boolean']
+        ], {}, { required: true } %>
+        <em class="info">Type de valeur que ce champ contiendra</em>
+      </p>
+
+      <p>
+        <%= f.label :description, "Description (optionnel)" %>
+        <%= f.text_area :description, rows: 3, cols: 80, placeholder: "Décrivez l'utilité de ce champ..." %>
+      </p>
+
+      <p>
+        <%= f.label :is_visible, "Affichage" %>
+        <%= f.check_box :is_visible %>
+        <em class="info">Cochez pour afficher ce champ sur la page d'aperçu du projet</em>
+      </p>
+    </div>
+
+    <div class="box" style="background: #f5f5f5; margin-top: 20px; padding: 20px;">
+      <h3>💡 À propos des champs manuels</h3>
+      <p style="line-height: 1.8;">
+        Les champs manuels vous permettent de stocker des informations personnalisées pour chaque projet.
+        Contrairement aux champs calculés, leurs valeurs doivent être saisies manuellement sur la page de métadonnées du projet.
+      </p>
+      <ul style="margin-top: 15px; line-height: 1.8;">
+        <li><strong>Texte court</strong> : Pour les noms, identifiants, descriptions courtes</li>
+        <li><strong>Nombre entier</strong> : Pour les compteurs, quantités sans décimales</li>
+        <li><strong>Nombre décimal</strong> : Pour les montants, pourcentages avec décimales</li>
+        <li><strong>Date</strong> : Pour les dates importantes (lancement, livraison, etc.)</li>
+        <li><strong>Oui/Non</strong> : Pour les indicateurs booléens (validé, en cours, etc.)</li>
+      </ul>
+    </div>
+
+    <%= f.hidden_field :is_calculated, value: '0' %>
+    <%= f.hidden_field :formula, value: '' %>
+    <%= f.hidden_field :position, value: '0' %>
+
+    <p style="margin-top: 20px;">
+      <%= f.submit "✅ Créer le champ", class: "button", style: "background: #4CAF50; color: white; font-size: 1.15em; padding: 14px 28px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px;" %>
+      <%= link_to "Annuler", project_meta_index_path(project_id: @project.id), class: "button", style: "padding: 14px 28px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05em; border-radius: 6px; margin-left: 10px;" %>
+    </p>
+  <% end %>
+</div>
+

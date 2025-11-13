@@ -1,0 +1,40 @@
+<h2>🧮 Créateur de Formule (Test)</h2>
+
+<div class="box">
+  <p>Test: Projet = <%= @project.name %> (ID: <%= @project.id %>)</p>
+  <p>Meta field = <%= @meta_field.inspect %></p>
+</div>
+
+<div class="box">
+  <h3>Formulaire basique</h3>
+  <%= form_with model: @meta_field, url: project_project_meta_fields_path(@project), local: true do |f| %>
+    <p>
+      <%= f.label :name, "Nom" %>
+      <%= f.text_field :name, required: true %>
+    </p>
+    
+    <p>
+      <%= f.label :label, "Libellé" %>
+      <%= f.text_field :label, required: true %>
+    </p>
+    
+    <p>
+      <%= f.label :field_type, "Type" %>
+      <%= f.select :field_type, [['Entier', 'integer'], ['Décimal', 'float']] %>
+    </p>
+    
+    <p>
+      <%= f.label :formula, "Formule" %>
+      <%= f.text_area :formula, rows: 5 %>
+    </p>
+    
+    <%= f.hidden_field :is_calculated, value: '1' %>
+    <%= f.hidden_field :is_visible, value: '1' %>
+    
+    <p>
+      <%= f.submit "Créer", class: "button" %>
+      <%= link_to "Retour", project_meta_index_path(project_id: @project.id), class: "button" %>
+    </p>
+  <% end %>
+</div>
+

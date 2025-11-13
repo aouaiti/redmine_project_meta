@@ -1,0 +1,64 @@
+<%= form_for @meta_field, url: @meta_field.new_record? ? 
+                                      project_project_meta_fields_path(@project) : 
+                                      project_project_meta_field_path(@project, @meta_field) do |f| %>
+  <%= error_messages_for @meta_field %>
+
+  <div class="box tabular">
+    <p>
+      <%= f.label :name, l(:field_name) %>
+      <%= f.text_field :name, required: true, size: 30 %>
+      <em class="info"><%= l(:text_meta_field_name_hint) %></em>
+    </p>
+
+    <p>
+      <%= f.label :label, l(:field_label) %>
+      <%= f.text_field :label, required: true, size: 50 %>
+    </p>
+
+    <p>
+      <%= f.label :field_type, l(:field_type) %>
+      <%= f.select :field_type, 
+                   ProjectMetaField::FIELD_TYPES.map { |t| [l("label_field_type_#{t}"), t] },
+                   required: true %>
+    </p>
+
+    <p>
+      <%= f.label :is_calculated, l(:field_is_calculated) %>
+      <%= f.check_box :is_calculated %>
+    </p>
+
+    <p id="formula_field" style="<%= @meta_field.is_calculated? ? '' : 'display:none;' %>">
+      <%= f.label :formula, l(:field_formula) %>
+      <%= f.text_area :formula, rows: 10, cols: 80 %>
+      <em class="info"><%= l(:text_formula_hint) %></em>
+    </p>
+
+    <p>
+      <%= f.label :description, l(:field_description) %>
+      <%= f.text_area :description, rows: 5, cols: 80 %>
+    </p>
+
+    <p>
+      <%= f.label :is_visible, l(:field_is_visible) %>
+      <%= f.check_box :is_visible %>
+    </p>
+
+    <p>
+      <%= f.label :position, l(:field_position) %>
+      <%= f.text_field :position, type: :number, size: 5 %>
+    </p>
+  </div>
+
+  <%= submit_tag l(:button_save) %>
+<% end %>
+
+<%= javascript_tag do %>
+  $('#project_meta_field_is_calculated').change(function() {
+    if ($(this).is(':checked')) {
+      $('#formula_field').show();
+    } else {
+      $('#formula_field').hide();
+    }
+  });
+<% end %>
+

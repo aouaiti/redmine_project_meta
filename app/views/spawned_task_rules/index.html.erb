@@ -1,0 +1,51 @@
+<div class="contextual">
+  <%= link_to l(:label_new_task_rule), 
+              new_project_spawned_task_rule_path(@project), 
+              class: 'icon icon-add' %>
+</div>
+
+<h2><%= l(:label_task_rules) %></h2>
+
+<% if @rules.any? %>
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:field_description) %></th>
+        <th><%= l(:field_condition) %></th>
+        <th><%= l(:field_active) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rules.each do |rule| %>
+        <tr class="<%= cycle('odd', 'even') %> <%= rule.is_active ? '' : 'disabled' %>">
+          <td><%= rule.name %></td>
+          <td><%= rule.description %></td>
+          <td><code><%= truncate(rule.condition, length: 50) %></code></td>
+          <td>
+            <%= link_to (rule.is_active ? l(:general_text_Yes) : l(:general_text_No)),
+                        toggle_project_spawned_task_rule_path(@project, rule),
+                        method: :post,
+                        class: rule.is_active ? 'icon icon-ok' : 'icon icon-not-ok' %>
+          </td>
+          <td class="buttons">
+            <%= link_to l(:button_edit), 
+                        edit_project_spawned_task_rule_path(@project, rule), 
+                        class: 'icon icon-edit' %>
+            <%= link_to l(:button_delete), 
+                        project_spawned_task_rule_path(@project, rule), 
+                        method: :delete, 
+                        data: { confirm: l(:text_are_you_sure) },
+                        class: 'icon icon-del' %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_task_rules) %></p>
+<% end %>
+
+<%= link_to l(:button_back), project_meta_index_path(@project) %>
+

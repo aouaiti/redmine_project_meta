@@ -1,0 +1,83 @@
+<h2>📥 Importer un template de métadonnées</h2>
+
+<div class="box">
+  <%= form_tag import_project_meta_template_path(@project), multipart: true do %>
+    
+    <p>
+      <label for="template_file">📁 Fichier template (JSON) :</label><br>
+      <%= file_field_tag :template_file, accept: 'application/json,.json', required: true, style: 'margin-top: 8px;' %>
+    </p>
+
+    <p>
+      <label>
+        <%= check_box_tag :overwrite, '1', false %>
+        Écraser les champs existants ayant le même nom
+      </label>
+      <br>
+      <em style="color: #666; font-size: 0.9em;">
+        Si décoché, seuls les nouveaux champs seront importés
+      </em>
+    </p>
+
+    <div style="margin-top: 20px; padding: 15px; background: #fffbcc; border: 1px solid #e3c000; border-radius: 5px;">
+      <strong>⚠️ Important :</strong>
+      <ul style="margin: 10px 0 0 20px;">
+        <li>Les formules contenant des IDs de tâches devront être ajustées manuellement</li>
+        <li>Vérifiez que les champs personnalisés référencés existent dans ce projet</li>
+        <li>Les valeurs calculées seront recalculées automatiquement après l'import</li>
+      </ul>
+    </div>
+
+    <p style="margin-top: 20px;">
+      <%= submit_tag '✅ Importer', class: 'button', style: 'font-size: 1.1em; padding: 10px 20px;' %>
+      <%= link_to 'Annuler', project_meta_index_path(project_id: @project.id), class: 'button' %>
+    </p>
+    
+  <% end %>
+</div>
+
+<div class="box" style="margin-top: 20px; background: #f5f5f5;">
+  <h3>💡 Comment utiliser les templates</h3>
+  
+  <h4>1️⃣ Exporter un template</h4>
+  <p>
+    Sur la page Métadonnées d'un projet source, cliquez sur 
+    <strong>"📦 Exporter Template"</strong> pour télécharger un fichier JSON contenant 
+    tous vos champs et formules.
+  </p>
+
+  <h4>2️⃣ Importer dans un autre projet</h4>
+  <p>
+    Sélectionnez le fichier JSON ci-dessus et cliquez sur "Importer". 
+    Tous les champs seront créés dans ce projet.
+  </p>
+
+  <h4>3️⃣ Ajuster les formules</h4>
+  <p>
+    Si vos formules contiennent des références à des tâches spécifiques 
+    (ex: <code>Issue.find_by(id: 16)</code>), vous devrez les modifier 
+    manuellement pour utiliser les IDs du nouveau projet.
+  </p>
+
+  <div style="margin-top: 15px; padding: 10px; background: white; border-left: 3px solid #4CAF50;">
+    <strong>✅ Conseil :</strong> 
+    Utilisez des références génériques plutôt que des IDs spécifiques dans vos formules :
+    <br><br>
+    ❌ <code>Issue.find_by(id: 16).custom_field_value('Budget')</code>
+    <br>
+    ✅ <code>issues.first.custom_field_value('Budget')</code>
+    <br>
+    ✅ <code>issues.where(subject: 'Ma tâche').first.custom_field_value('Budget')</code>
+  </div>
+</div>
+
+<style>
+code {
+  background: #f0f0f0;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.95em;
+}
+</style>
+

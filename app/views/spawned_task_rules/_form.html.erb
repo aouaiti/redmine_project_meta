@@ -1,0 +1,62 @@
+<%= form_for @rule, url: @rule.new_record? ? 
+                                  project_spawned_task_rules_path(@project) : 
+                                  project_spawned_task_rule_path(@project, @rule) do |f| %>
+  <%= error_messages_for @rule %>
+
+  <div class="box tabular">
+    <p>
+      <%= f.label :name, l(:field_name) %>
+      <%= f.text_field :name, required: true, size: 50 %>
+    </p>
+
+    <p>
+      <%= f.label :description, l(:field_description) %>
+      <%= f.text_area :description, rows: 3, cols: 80 %>
+    </p>
+
+    <p>
+      <%= f.label :condition, l(:field_condition) %>
+      <%= f.text_area :condition, rows: 5, cols: 80, required: true %>
+      <em class="info"><%= l(:text_condition_hint) %></em>
+    </p>
+
+    <p>
+      <%= f.label :task_subject, l(:field_task_subject) %>
+      <%= f.text_field :task_subject, required: true, size: 80 %>
+      <em class="info"><%= l(:text_task_subject_hint) %></em>
+    </p>
+
+    <p>
+      <%= f.label :task_description, l(:field_task_description) %>
+      <%= f.text_area :task_description, rows: 5, cols: 80 %>
+    </p>
+
+    <p>
+      <%= f.label :tracker_id, l(:field_tracker) %>
+      <%= f.select :tracker_id, 
+                   @trackers.map { |t| [t.name, t.id] },
+                   { include_blank: l(:label_default_tracker) } %>
+    </p>
+
+    <p>
+      <%= f.label :priority_id, l(:field_priority) %>
+      <%= f.select :priority_id, 
+                   @priorities.map { |p| [p.name, p.id] },
+                   { include_blank: l(:label_default_priority) } %>
+    </p>
+
+    <p>
+      <%= f.label :is_active, l(:field_active) %>
+      <%= f.check_box :is_active %>
+    </p>
+
+    <p>
+      <%= f.label :allow_duplicates, l(:field_allow_duplicates) %>
+      <%= f.check_box :allow_duplicates %>
+      <em class="info"><%= l(:text_allow_duplicates_hint) %></em>
+    </p>
+  </div>
+
+  <%= submit_tag l(:button_save) %>
+<% end %>
+

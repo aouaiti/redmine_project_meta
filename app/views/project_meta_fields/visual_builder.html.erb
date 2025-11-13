@@ -1,0 +1,418 @@
+<h2>🎨 Créateur Visuel de Formule</h2>
+
+<div class="visual-builder" style="max-width: 1200px;">
+  
+  <!-- Étape 1: Choisir l'opération -->
+  <div class="builder-step box" style="margin-bottom: 20px;">
+    <h3>1️⃣ Que voulez-vous calculer ?</h3>
+    <div class="operation-buttons" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 15px 0;">
+      <button class="operation-btn" data-operation="sum" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">➕</div>
+        <div><strong>Somme</strong></div>
+        <small>Additionner des valeurs</small>
+      </button>
+      <button class="operation-btn" data-operation="count" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">🔢</div>
+        <div><strong>Compter</strong></div>
+        <small>Nombre d'éléments</small>
+      </button>
+      <button class="operation-btn" data-operation="avg" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">📊</div>
+        <div><strong>Moyenne</strong></div>
+        <small>Valeur moyenne</small>
+      </button>
+      <button class="operation-btn" data-operation="min" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">⬇️</div>
+        <div><strong>Minimum</strong></div>
+        <small>Plus petite valeur</small>
+      </button>
+      <button class="operation-btn" data-operation="max" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">⬆️</div>
+        <div><strong>Maximum</strong></div>
+        <small>Plus grande valeur</small>
+      </button>
+      <button class="operation-btn" data-operation="custom" style="padding: 15px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">⚙️</div>
+        <div><strong>Personnalisé</strong></div>
+        <small>Formule avancée</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- Étape 2: Choisir la source -->
+  <div class="builder-step box" id="step-source" style="margin-bottom: 20px; display: none;">
+    <h3>2️⃣ Sur quelles données ?</h3>
+    <div style="display: flex; gap: 15px; margin: 15px 0;">
+      <button class="source-btn" data-source="tasks" style="flex: 1; padding: 20px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">📋</div>
+        <div><strong>Tâches du projet</strong></div>
+        <small>Calculer sur les demandes/tâches</small>
+      </button>
+      <button class="source-btn" data-source="project" style="flex: 1; padding: 20px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">
+        <div style="font-size: 2em;">📁</div>
+        <div><strong>Projet</strong></div>
+        <small>Propriétés du projet</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- Étape 3: Choisir le champ -->
+  <div class="builder-step box" id="step-field" style="margin-bottom: 20px; display: none;">
+    <h3>3️⃣ Quel champ utiliser ?</h3>
+    
+    <!-- Recherche -->
+    <div style="margin: 15px 0;">
+      <input type="text" id="field-search" placeholder="🔍 Rechercher un champ..." style="width: 100%; padding: 10px; font-size: 1em; border: 2px solid #ddd; border-radius: 5px;">
+    </div>
+    
+    <!-- Liste des champs -->
+    <div id="fields-container" style="max-height: 400px; overflow-y: auto;">
+      <!-- Sera rempli dynamiquement -->
+    </div>
+  </div>
+
+  <!-- Étape 4: Filtres optionnels -->
+  <div class="builder-step box" id="step-filter" style="margin-bottom: 20px; display: none;">
+    <h3>4️⃣ Filtrer les tâches ? (optionnel)</h3>
+    <div style="margin: 15px 0;">
+      <label style="display: flex; align-items: center; margin: 10px 0;">
+        <input type="checkbox" id="filter-overdue" value="overdue" style="margin-right: 10px;">
+        <span>⏰ Seulement les tâches en retard</span>
+      </label>
+      
+      <label style="display: block; margin: 15px 0 5px 0;">
+        <strong>Filtrer par statut :</strong>
+      </label>
+      <select id="filter-status" style="width: 100%; padding: 8px; border: 2px solid #ddd; border-radius: 5px;">
+        <option value="">Tous les statuts</option>
+        <!-- Sera rempli dynamiquement -->
+      </select>
+      
+      <label style="display: block; margin: 15px 0 5px 0;">
+        <strong>Filtrer par tracker :</strong>
+      </label>
+      <select id="filter-tracker" style="width: 100%; padding: 8px; border: 2px solid #ddd; border-radius: 5px;">
+        <option value="">Tous les trackers</option>
+        <!-- Sera rempli dynamiquement -->
+      </select>
+    </div>
+  </div>
+
+  <!-- Aperçu de la formule -->
+  <div class="box" style="background: #f5f5f5; margin-bottom: 20px;">
+    <h3>🔍 Aperçu</h3>
+    <div id="formula-preview" style="background: white; padding: 15px; border-radius: 5px; font-family: monospace; min-height: 60px; border: 2px dashed #ddd;">
+      <em style="color: #999;">Votre formule apparaîtra ici...</em>
+    </div>
+    <div id="result-preview" style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px; display: none;">
+      <strong>Résultat :</strong> <span id="result-value"></span>
+    </div>
+  </div>
+
+  <!-- Formulaire final -->
+  <%= form_with model: @meta_field, url: project_project_meta_fields_path(@project), local: true, html: { id: 'final-form' } do |f| %>
+    <div class="box tabular">
+      <p>
+        <%= f.label :name, "Nom du champ" %>
+        <%= f.text_field :name, required: true, size: 30, placeholder: "ex: total_heures_estimees", id: 'field_name_input' %>
+        <em class="info">Sans espaces, en minuscules</em>
+      </p>
+
+      <p>
+        <%= f.label :label, "Libellé" %>
+        <%= f.text_field :label, required: true, size: 50, placeholder: "ex: Total des heures estimées", id: 'field_label_input' %>
+      </p>
+
+      <p>
+        <%= f.label :field_type, "Type de résultat" %>
+        <%= f.select :field_type, [
+          ['Entier', 'integer'],
+          ['Décimal', 'float'],
+          ['Texte', 'string']
+        ], {}, { id: 'field_type_input' } %>
+      </p>
+
+      <%= f.hidden_field :formula, id: 'formula_input' %>
+      <%= f.hidden_field :is_calculated, value: '1' %>
+      <%= f.hidden_field :is_visible, value: '1' %>
+      <%= f.hidden_field :position, value: '0' %>
+    </div>
+
+    <p>
+      <%= f.submit "✅ Créer le champ", class: "button", id: "submit-btn", disabled: true %>
+      <%= link_to "Annuler", project_meta_index_path(project_id: @project.id), class: "button" %>
+    </p>
+  <% end %>
+
+</div>
+
+<script>
+(function() {
+  const projectId = <%= @project.id %>;
+  let selectedOperation = null;
+  let selectedSource = null;
+  let selectedField = null;
+  let currentFormula = '';
+  
+  // État du builder
+  const state = {
+    operation: null,
+    source: null,
+    field: null,
+    filters: {}
+  };
+
+  // Sélection de l'opération
+  document.querySelectorAll('.operation-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Retirer la sélection des autres
+      document.querySelectorAll('.operation-btn').forEach(b => {
+        b.style.borderColor = '#ddd';
+        b.style.background = 'white';
+      });
+      
+      // Sélectionner celui-ci
+      this.style.borderColor = '#2196F3';
+      this.style.background = '#e3f2fd';
+      
+      state.operation = this.dataset.operation;
+      
+      // Afficher l'étape suivante
+      document.getElementById('step-source').style.display = 'block';
+      
+      // Scroll vers l'étape suivante
+      document.getElementById('step-source').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  // Sélection de la source
+  document.querySelectorAll('.source-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.source-btn').forEach(b => {
+        b.style.borderColor = '#ddd';
+        b.style.background = 'white';
+      });
+      
+      this.style.borderColor = '#2196F3';
+      this.style.background = '#e3f2fd';
+      
+      state.source = this.dataset.source;
+      
+      // Charger les champs disponibles
+      loadFields(state.source);
+      
+      // Afficher l'étape suivante
+      document.getElementById('step-field').style.display = 'block';
+      document.getElementById('step-field').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  // Charger les champs disponibles
+  function loadFields(source) {
+    const container = document.getElementById('fields-container');
+    container.innerHTML = '<p style="text-align: center; padding: 20px;">Chargement...</p>';
+    
+    const url = source === 'tasks' 
+      ? `/projects/${projectId}/meta_builder/tasks`
+      : `/projects/${projectId}/meta_builder/project_fields`;
+    
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        displayFields(data, source);
+      })
+      .catch(error => {
+        container.innerHTML = '<p style="color: red;">Erreur de chargement</p>';
+        console.error(error);
+      });
+  }
+
+  // Afficher les champs
+  function displayFields(data, source) {
+    const container = document.getElementById('fields-container');
+    container.innerHTML = '';
+    
+    if (source === 'tasks') {
+      // Afficher un exemple de tâche avec ses champs
+      const sampleTask = data[0];
+      if (!sampleTask) {
+        container.innerHTML = '<p>Aucune tâche dans ce projet</p>';
+        return;
+      }
+      
+      // Champs standard
+      const standardGroup = createFieldGroup('Champs standard des tâches', sampleTask.standard_fields);
+      container.appendChild(standardGroup);
+      
+      // Champs personnalisés
+      if (sampleTask.custom_fields && sampleTask.custom_fields.length > 0) {
+        const customGroup = createFieldGroup('Champs personnalisés des tâches', sampleTask.custom_fields);
+        container.appendChild(customGroup);
+      }
+      
+    } else {
+      // Champs projet
+      const standardGroup = createFieldGroup('Champs standard du projet', data.standard_fields);
+      container.appendChild(standardGroup);
+      
+      if (data.custom_fields && data.custom_fields.length > 0) {
+        const customGroup = createFieldGroup('Champs personnalisés du projet', data.custom_fields);
+        container.appendChild(customGroup);
+      }
+      
+      if (data.meta_fields && data.meta_fields.length > 0) {
+        const metaGroup = createFieldGroup('Métadonnées existantes', data.meta_fields);
+        container.appendChild(metaGroup);
+      }
+    }
+    
+    // Afficher les filtres si c'est pour les tâches
+    if (source === 'tasks' && state.operation !== 'count') {
+      document.getElementById('step-filter').style.display = 'block';
+    }
+  }
+
+  // Créer un groupe de champs
+  function createFieldGroup(title, fields) {
+    const group = document.createElement('div');
+    group.style.marginBottom = '20px';
+    
+    const groupTitle = document.createElement('h4');
+    groupTitle.textContent = title;
+    groupTitle.style.background = '#f5f5f5';
+    groupTitle.style.padding = '10px';
+    groupTitle.style.marginBottom = '10px';
+    groupTitle.style.borderRadius = '5px';
+    group.appendChild(groupTitle);
+    
+    fields.forEach(field => {
+      const fieldBtn = document.createElement('button');
+      fieldBtn.type = 'button';
+      fieldBtn.className = 'field-btn';
+      fieldBtn.dataset.fieldName = field.name;
+      fieldBtn.dataset.fieldType = field.type;
+      fieldBtn.style.cssText = 'display: block; width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #ddd; border-radius: 5px; cursor: pointer; text-align: left; background: white;';
+      
+      fieldBtn.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <strong>${field.label}</strong>
+            <br>
+            <small style="color: #666;">${field.name}</small>
+          </div>
+          <span style="background: #e3f2fd; padding: 3px 8px; border-radius: 3px; font-size: 0.8em;">${field.type}</span>
+        </div>
+      `;
+      
+      fieldBtn.addEventListener('click', function() {
+        document.querySelectorAll('.field-btn').forEach(b => {
+          b.style.borderColor = '#ddd';
+          b.style.background = 'white';
+        });
+        
+        this.style.borderColor = '#4CAF50';
+        this.style.background = '#e8f5e9';
+        
+        state.field = {
+          name: this.dataset.fieldName,
+          type: this.dataset.fieldType
+        };
+        
+        // Générer et afficher la formule
+        generateFormula();
+      });
+      
+      group.appendChild(fieldBtn);
+    });
+    
+    return group;
+  }
+
+  // Générer la formule
+  function generateFormula() {
+    const params = new URLSearchParams({
+      operation: state.operation,
+      source_type: state.source,
+      field_name: state.field.name
+    });
+    
+    fetch(`/projects/${projectId}/meta_builder/generate_formula?${params}`)
+      .then(response => response.json())
+      .then(data => {
+        currentFormula = data.formula;
+        document.getElementById('formula-preview').innerHTML = `<code>${currentFormula}</code>`;
+        document.getElementById('formula_input').value = currentFormula;
+        
+        // Afficher le résultat
+        if (data.preview !== undefined) {
+          document.getElementById('result-preview').style.display = 'block';
+          document.getElementById('result-value').innerHTML = `<strong style="color: #2196F3; font-size: 1.3em;">${data.preview}</strong>`;
+        }
+        
+        // Activer le bouton submit
+        document.getElementById('submit-btn').disabled = false;
+        
+        // Suggérer un nom
+        suggestFieldName();
+      });
+  }
+
+  // Suggérer un nom de champ
+  function suggestFieldName() {
+    const operation = state.operation;
+    const fieldName = state.field.name.replace(/[^a-z0-9_]/gi, '_').toLowerCase();
+    const suggested = `${operation}_${fieldName}`;
+    
+    if (!document.getElementById('field_name_input').value) {
+      document.getElementById('field_name_input').value = suggested;
+    }
+    
+    const labelMap = {
+      'sum': 'Somme',
+      'count': 'Nombre',
+      'avg': 'Moyenne',
+      'min': 'Minimum',
+      'max': 'Maximum'
+    };
+    
+    if (!document.getElementById('field_label_input').value) {
+      document.getElementById('field_label_input').value = `${labelMap[operation]} de ${state.field.name}`;
+    }
+    
+    // Suggérer le type
+    if (operation === 'count') {
+      document.getElementById('field_type_input').value = 'integer';
+    } else if (operation === 'avg' || state.field.type === 'float') {
+      document.getElementById('field_type_input').value = 'float';
+    }
+  }
+
+  // Recherche de champs
+  document.getElementById('field-search').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+    document.querySelectorAll('.field-btn').forEach(btn => {
+      const text = btn.textContent.toLowerCase();
+      btn.style.display = text.includes(search) ? 'block' : 'none';
+    });
+  });
+
+})();
+</script>
+
+<style>
+.builder-step {
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.operation-btn:hover, .source-btn:hover, .field-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+</style>
+
